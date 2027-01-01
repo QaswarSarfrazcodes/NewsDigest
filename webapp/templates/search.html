@@ -1,0 +1,19 @@
+{% extends "base.html" %}
+{% block body %}
+<form class="row g-2 mb-3">
+  <div class="col-md-6"><input class="form-control" name="q" value="{{ q }}" placeholder="Word or phrase"></div>
+  <div class="col-md-4"><select class="form-select" name="dataset_id">
+    <option value="">All datasets</option>
+    {% for d in datasets %}<option value="{{ d.id }}" {{ 'selected' if ds == d.id }}>{{ d.name }}</option>{% endfor %}
+  </select></div>
+  <div class="col-md-2"><button class="btn btn-primary w-100">Search</button></div>
+</form>
+{% if q %}<p class="text-muted">{{ results|length }} results{% if results|length == 100 %} (first 100){% endif %}</p>{% endif %}
+{% for a in results %}
+<div class="mb-3">
+  <a href="{{ url_for('show_article', dataset_id=a.dataset_id, aid=a.aid) }}">{{ a.title }}</a>
+  <div class="small text-muted">{{ a.date }} &middot; {{ a.label }}</div>
+  <div class="small">{{ a.text[:220] }}{% if a.text|length > 220 %}...{% endif %}</div>
+</div>
+{% endfor %}
+{% endblock %}

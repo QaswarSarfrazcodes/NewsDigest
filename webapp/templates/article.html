@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block body %}
+<a href="javascript:history.back()">&larr; back</a>
+<h4 class="mt-2">{{ a.title }}</h4>
+<p class="text-muted small">{{ a.date }} &middot; {{ a.label }} &middot; {{ a.aid }}</p>
+<div class="card"><div class="card-body article-text">{{ a.text }}</div></div>
+{% endblock %}

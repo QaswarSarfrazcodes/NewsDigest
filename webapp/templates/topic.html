@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block title %}{{ t.label }} - NewsDigest{% endblock %}
+{% block body %}
+<a href="{{ url_for('show_run', run_id=t.run_id) if not t.day else url_for('digest', dataset_id=t.dataset_id, day=t.day) }}">&larr; back</a>
+<h4 class="mt-2 text-capitalize">{{ t.label }}</h4>
+<div class="card mb-3"><div class="card-body">
+  <h6>Summary</h6>
+  <ul class="mb-0">{% for s in summary %}<li>{{ s }}</li>{% else %}<li class="text-muted">No summary sentence found.</li>{% endfor %}</ul>
+</div></div>
+
+{% if story|length > 1 %}
+<div class="card mb-3"><div class="card-body">
+  <h6>This story over days</h6>
+  {% for s in story %}
+  <div class="story-day {{ 'fw-bold' if s.id == t.id }}">
+    <a href="{{ url_for('show_topic', topic_id=s.id) }}">{{ s.day }}</a>: {{ s.label }} ({{ s.size }} articles)
+    {% if s.summary %}<div class="small text-muted">{{ s.summary[0] }}</div>{% endif %}
+  </div>
+  {% endfor %}
+</div></div>
+{% endif %}
+
+<h6>{{ t.size }} articles (closest to the topic first)</h6>
+<table class="table table-sm bg-white">
+  <tr><th>Title</th><th>Date</th><th>Original label</th><th>Similarity</th></tr>
+  {% for a in arts %}
+  <tr><td><a href="{{ url_for('show_article', dataset_id=a.dataset_id, aid=a.aid) }}">{{ a.title }}</a></td>
+      <td class="small">{{ a.date }}</td><td class="small">{{ a.label }}</td><td>{{ '%.3f'|format(a.score) }}</td></tr>
+  {% endfor %}
+</table>
+{% if pages > 1 %}
+<nav><ul class="pagination pagination-sm">
+  {% for p in range(1, pages + 1) %}{% if p <= 3 or p > pages - 2 or (p - page)|abs <= 2 %}
+  <li class="page-item {{ 'active' if p == page }}"><a class="page-link" href="?page={{ p }}">{{ p }}</a></li>
+  {% endif %}{% endfor %}
+</ul></nav>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,11 @@
+engine/newsdigest_serial
+engine/newsdigest_parallel
+engine/*.exe
+engine/*.obj
+webapp/newsdigest.db
+webapp/runs/
+webapp/uploads/
+datasets/
+__pycache__/
+.pytest_cache/
+*.assign

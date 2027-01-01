@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Daily digest - NewsDigest{% endblock %}
+{% block body %}
+<h4>Daily digest: {{ d.name }}</h4>
+<form class="d-flex gap-2 align-items-center mb-3">
+  <label class="small">Day</label>
+  <select class="form-select form-select-sm w-auto" name="day" onchange="this.form.submit()">
+    {% for x in days %}<option {{ 'selected' if x == day }}>{{ x }}</option>{% endfor %}
+  </select>
+  <span class="small text-muted">{{ run.n_articles }} articles, {{ cards|length }} topics</span>
+</form>
+<div class="row g-3">
+  {% for c in cards %}
+  <div class="col-md-6 col-xl-4">
+    <div class="card topic-card"><div class="card-body">
+      <div class="d-flex justify-content-between">
+        <a class="label" href="{{ url_for('show_topic', topic_id=c.id) }}">{{ c.label }}</a>
+        <span class="badge badge-size">{{ c.size }}</span>
+      </div>
+      {% if c.prev_topic_id %}<div class="small text-success mt-1">Continues from yesterday: {{ c.prev_label }}</div>{% endif %}
+      <ul class="mt-2">{% for s in c.summary %}<li>{{ s }}</li>{% endfor %}</ul>
+    </div></div>
+  </div>
+  {% endfor %}
+</div>
+{% endblock %}

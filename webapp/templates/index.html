@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block body %}
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="card mb-4"><div class="card-body">
+      <h5 class="card-title">1. Load a dataset</h5>
+      <form method="post" action="{{ url_for('upload') }}" enctype="multipart/form-data">
+        <input class="form-control mb-2" type="file" name="file" required>
+        <select class="form-select mb-2" name="source">
+          {% for key, text in sources.items() %}<option value="{{ key }}">{{ text }}</option>{% endfor %}
+        </select>
+        <input class="form-control mb-2" name="name" placeholder="Name (optional)">
+        <button class="btn btn-primary">Upload</button>
+      </form>
+    </div></div>
+
+    <div class="card mb-4"><div class="card-body">
+      <h5 class="card-title">2. Group articles into topics</h5>
+      {% if datasets %}
+      <form method="post" action="{{ url_for('run') }}">
+        <select class="form-select mb-2" name="dataset_id">
+          {% for d in datasets %}<option value="{{ d.id }}">{{ d.name }} ({{ d.n_articles }} articles)</option>{% endfor %}
+        </select>
+        <div class="row g-2 mb-2">
+          <div class="col"><label class="form-label small">Topics (K)</label>
+            <input class="form-control" type="number" name="k" value="{{ defaults.k }}" min="2" max="100"></div>
+          <div class="col"><label class="form-label small">MPI processes</label>
+            <input class="form-control" type="number" name="processes" value="{{ defaults.procs }}" min="0" max="64"></div>
+          <div class="col"><label class="form-label small">OpenMP threads</label>
+            <input class="form-control" type="number" name="threads" value="{{ defaults.threads }}" min="1" max="64"></div>
+        </div>
+        <p class="small text-muted mb-2">Processes = 0 runs the serial engine.</p>
+        <button class="btn btn-primary">Run engine</button>
+      </form>
+      {% else %}<p class="text-muted mb-0">Load a dataset first.</p>{% endif %}
+    </div></div>
+
+    <div class="card"><div class="card-body">
+      <h5 class="card-title">3. Build daily digest</h5>
+      {% if datasets %}
+      <form method="post" action="{{ url_for('daily') }}">
+        <select class="form-select mb-2" name="dataset_id">
+          {% for d in datasets if d.has_dates %}<option value="{{ d.id }}">{{ d.name }}</option>{% endfor %}
+        </select>
+        <div class="row g-2 mb-2">
+          <div class="col-5"><label class="form-label small">Start date</label>
+            <input class="form-control" type="date" name="start"></div>
+          <div class="col"><label class="form-label small">Days</label>
+            <input class="form-control" type="number" name="days" value="7" min="1" max="60"></div>
+          <div class="col"><label class="form-label small">Topics/day</label>
+            <input class="form-control" type="number" name="k" value="5" min="2" max="50"></div>
+          <input type="hidden" name="processes" value="{{ defaults.procs }}">
+        </div>
+        <button class="btn btn-outline-primary">Build digest</button>
+      </form>
+      {% endif %}
+    </div></div>
+  </div>
+
+  <div class="col-lg-7">
+    <h5>Datasets</h5>
+    <table class="table table-sm bg-white">
+      <tr><th>Name</th><th>Articles</th><th>Dates</th><th>Added</th></tr>
+      {% for d in datasets %}
+      <tr id="ds{{ d.id }}"><td>{{ d.name }}</td><td>{{ d.n_articles }}</td><td>{{ 'yes' if d.has_dates else 'no' }}</td><td class="small">{{ d.created }}</td></tr>
+      {% else %}<tr><td colspan="4" class="text-muted">No datasets yet.</td></tr>{% endfor %}
+    </table>
+
+    <h5 class="mt-4">Runs</h5>
+    <table class="table table-sm bg-white">
+      <tr><th>#</th><th>Dataset</th><th>K</th><th>Procs x threads</th><th>Time</th><th></th></tr>
+      {% for r in runs %}
+      <tr><td>{{ r.id }}</td><td>{{ r.name }}</td><td>{{ r.k }}</td><td>{{ r.processes }} x {{ r.threads }}</td>
+          <td>{{ '%.2f'|format((r.timing|fromjson).total) }} s</td>
+          <td><a href="{{ url_for('show_run', run_id=r.id) }}">topics</a></td></tr>
+      {% else %}<tr><td colspan="6" class="text-muted">No runs yet.</td></tr>{% endfor %}
+    </table>
+
+    {% if days %}
+    <h5 class="mt-4">Daily digests</h5>
+    <ul>{% for d in days %}
+      <li><a href="{{ url_for('digest', dataset_id=d.id) }}">{{ d.name }}</a>: {{ d.n }} days ({{ d.first }} to {{ d.last }})</li>
+    {% endfor %}</ul>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
